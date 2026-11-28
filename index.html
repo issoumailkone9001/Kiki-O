@@ -20,10 +20,71 @@
 </head>
 <body class="bg-gray-100 min-h-screen pb-12">
 
+  <!-- ==================== ÉCRAN DE CONNEXION ==================== -->
+  <div id="auth-screen" class="fixed inset-0 z-[100] overflow-y-auto" style="background:#FFF9F0">
+    <div class="min-h-full flex flex-col items-center justify-center px-6 py-10">
+      <div class="w-full max-w-sm">
+
+        <div class="flex flex-col items-center text-center">
+          <img src="kiki-order-logo.svg" alt="Logo Kiki Order" class="w-24 h-24 rounded-3xl shadow-lg">
+          <h1 class="font-heading text-5xl font-bold text-gray-900 mt-5">Kiki Order</h1>
+          <p class="text-sm text-gray-500 mt-2">Restaurant universitaire · Commandez en 3 clics</p>
+        </div>
+
+        <!-- Étape 1 : choix du rôle -->
+        <div id="auth-roles" class="mt-10 space-y-3">
+          <p class="text-[11px] font-bold tracking-widest text-gray-400 text-center mb-4">CHOISIR MON RÔLE</p>
+
+          <button onclick="chooseRole('client')" class="w-full flex items-center gap-4 p-4 bg-white rounded-2xl border-2 border-orange-300 hover:border-orange-500 text-left shadow-sm">
+            <span class="text-3xl">🎓</span>
+            <span class="flex-1"><span class="block font-bold text-gray-900">Client</span><span class="block text-xs text-gray-500">Étudiants et enseignants</span></span>
+            <span class="text-gray-300 text-xl">→</span>
+          </button>
+
+          <button onclick="chooseRole('vendeur')" class="w-full flex items-center gap-4 p-4 bg-white rounded-2xl border-2 border-purple-300 hover:border-purple-500 text-left shadow-sm">
+            <span class="text-3xl">🧑‍🍳</span>
+            <span class="flex-1"><span class="block font-bold text-gray-900">Vendeur</span><span class="block text-xs text-gray-500">Personnel de restauration</span></span>
+            <span class="text-gray-300 text-xl">→</span>
+          </button>
+
+          <button onclick="chooseRole('admin')" class="w-full flex items-center gap-4 p-4 bg-white rounded-2xl border-2 border-gray-300 hover:border-gray-500 text-left shadow-sm">
+            <span class="text-3xl">🛡️</span>
+            <span class="flex-1"><span class="block font-bold text-gray-900">Administrateur</span><span class="block text-xs text-gray-500">Gestion et supervision</span></span>
+            <span class="text-gray-300 text-xl">→</span>
+          </button>
+        </div>
+
+        <!-- Étape 2 : connexion (compte fictif) -->
+        <form id="auth-login" class="hidden mt-10 space-y-4" onsubmit="submitLogin(event)">
+          <button type="button" onclick="backToRoles()" class="text-xs font-semibold text-gray-500 hover:text-orange-600">← Changer de rôle</button>
+          <div class="flex items-center gap-3">
+            <span id="login-icon" class="text-3xl">🎓</span>
+            <h2 class="text-xl font-bold text-gray-900">Connexion <span id="login-role" class="text-orange-600">Client</span></h2>
+          </div>
+
+          <div>
+            <label for="login-email" class="block text-xs font-semibold text-gray-500 mb-1">Adresse e-mail</label>
+            <input id="login-email" type="email" required autocomplete="off" class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+          </div>
+          <div>
+            <label for="login-password" class="block text-xs font-semibold text-gray-500 mb-1">Mot de passe</label>
+            <input id="login-password" type="password" required autocomplete="off" class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+          </div>
+
+          <button type="submit" class="w-full py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl shadow">Se connecter</button>
+          <p class="text-[11px] text-gray-400 text-center">Prototype : un compte fictif est pré-rempli. Vous pouvez saisir n'importe quels identifiants.</p>
+        </form>
+
+        <p class="text-center text-[11px] text-gray-400 mt-12">Kiki Order v1.0</p>
+      </div>
+    </div>
+  </div>
+
+
   <!-- Header & Navigation -->
-  <header class="bg-orange-500 text-white shadow-md sticky top-0 z-50">
+  <header id="app-header" class="hidden bg-orange-500 text-white shadow-md sticky top-0 z-50">
     <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
-      <div class="flex items-center space-x-3 cursor-pointer" onclick="switchRole('client')">
+      <div class="flex items-center space-x-3 select-none">
         <div class="bg-white p-1 rounded-xl shadow-inner">
           <img src="kiki-order-logo.svg" alt="Logo Kiki Order" class="w-9 h-9 rounded-lg block">
         </div>
@@ -33,16 +94,18 @@
         </div>
       </div>
       
-      <!-- Sélecteur de Rôle -->
-      <div class="flex bg-orange-600 p-1 rounded-lg text-xs font-semibold">
-        <button id="btn-role-client" onclick="switchRole('client')" class="px-3 py-1 rounded-md bg-white text-orange-600 transition">Client</button>
-        <button id="btn-role-vendeur" onclick="switchRole('vendeur')" class="px-3 py-1 rounded-md text-white transition">Vendeur</button>
-        <button id="btn-role-admin" onclick="switchRole('admin')" class="px-3 py-1 rounded-md text-white transition">Admin</button>
+      <!-- Utilisateur connecté -->
+      <div class="flex items-center gap-2 text-xs">
+        <div class="text-right leading-tight">
+          <p id="user-name" class="font-bold">—</p>
+          <p id="user-role" class="text-orange-100">—</p>
+        </div>
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-700 font-semibold">Déconnexion</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-4xl mx-auto px-4 mt-6">
+  <main id="app-main" class="hidden max-w-4xl mx-auto px-4 mt-6">
 
     <!-- ==================== VUE CLIENT ==================== -->
     <section id="view-client" class="space-y-6">

@@ -36,28 +36,14 @@ window.onload = function() {
   renderVendeurOrders();
   renderVendeurMenu();
   renderAdminDashboard();
+  restoreSession();
 };
 
 // --- LOGIQUE RÔLES ---
 function switchRole(role) {
-  document.getElementById('view-client').classList.add('hidden');
-  document.getElementById('view-vendeur').classList.add('hidden');
-  document.getElementById('view-admin').classList.add('hidden');
-
-  document.getElementById('btn-role-client').className = "px-3 py-1 rounded-md text-white transition";
-  document.getElementById('btn-role-vendeur').className = "px-3 py-1 rounded-md text-white transition";
-  document.getElementById('btn-role-admin').className = "px-3 py-1 rounded-md text-white transition";
-
-  if(role === 'client') {
-    document.getElementById('view-client').classList.remove('hidden');
-    document.getElementById('btn-role-client').className = "px-3 py-1 rounded-md bg-white text-orange-600 transition font-bold";
-  } else if(role === 'vendeur') {
-    document.getElementById('view-vendeur').classList.remove('hidden');
-    document.getElementById('btn-role-vendeur').className = "px-3 py-1 rounded-md bg-white text-orange-600 transition font-bold";
-  } else {
-    document.getElementById('view-admin').classList.remove('hidden');
-    document.getElementById('btn-role-admin').className = "px-3 py-1 rounded-md bg-white text-orange-600 transition font-bold";
-  }
+  document.getElementById('view-client').classList.toggle('hidden', role !== 'client');
+  document.getElementById('view-vendeur').classList.toggle('hidden', role !== 'vendeur');
+  document.getElementById('view-admin').classList.toggle('hidden', role !== 'admin');
 }
 
 // --- CLIENT TABS ---
@@ -417,4 +403,65 @@ function renderAdminDashboard() {
       </tr>
     `;
   });
+}
+
+// --- CONNEXION (prototype : comptes fictifs) ---
+const ACCOUNTS = {
+  client:  { label: 'Client',         icon: '🎓',    name: 'Étudiant ISM',            email: 'etudiant@ism.edu.sn',      password: '1234' },
+  vendeur: { label: 'Vendeur',        icon: '🧑‍🍳', name: 'Personnel Kiki Traiteur', email: 'vendeur@kikitraiteur.com', password: '1234' },
+  admin:   { label: 'Administrateur', icon: '🛡️',   name: 'Administrateur',          email: 'admin@kikitraiteur.com',   password: '1234' }
+};
+let pendingRole = null;
+
+function chooseRole(role) {
+  pendingRole = role;
+  const acc = ACCOUNTS[role];
+  document.getElementById('login-icon').textContent = acc.icon;
+  document.getElementById('login-role').textContent = acc.label;
+  document.getElementById('login-email').value = acc.email;
+  document.getElementById('login-password').value = acc.password;
+  document.getElementById('auth-roles').classList.add('hidden');
+  document.getElementById('auth-login').classList.remove('hidden');
+}
+
+function backToRoles() {
+  pendingRole = null;
+  document.getElementById('auth-login').classList.add('hidden');
+  document.getElementById('auth-roles').classList.remove('hidden');
+}
+
+function submitLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim();
+  if (!pendingRole || !email) return;
+  const acc = ACCOUNTS[pendingRole];
+  // Prototype : tout identifiant est accepté ; le nom affiché vient de l'e-mail saisi
+  const name = email === acc.email ? acc.name : email.split('@')[0];
+  sessionStorage.setItem('kikiSession', JSON.stringify({ role: pendingRole, name: name }));
+  enterApp(pendingRole, name);
+}
+
+function enterApp(role, name) {
+  document.getElementById('auth-screen').classList.add('hidden');
+  document.getElementById('app-header').classList.remove('hidden');
+  document.getElementById('app-main').classList.remove('hidden');
+  document.getElementById('user-name').textContent = name;
+  document.getElementById('user-role').textContent = ACCOUNTS[role].label;
+  switchRole(role);
+  window.scrollTo(0, 0);
+}
+
+function logout() {
+  sessionStorage.removeItem('kikiSession');
+  document.getElementById('app-header').classList.add('hidden');
+  document.getElementById('app-main').classList.add('hidden');
+  document.getElementById('auth-screen').classList.remove('hidden');
+  backToRoles();
+}
+
+function restoreSession() {
+  try {
+    const sess = JSON.parse(sessionStorage.getItem('kikiSession'));
+    if (sess && ACCOUNTS[sess.role]) enterApp(sess.role, sess.name);
+  } catch (err) { /* pas de session */ }
 }
