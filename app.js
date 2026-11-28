@@ -3,13 +3,13 @@ const FALLBACK_IMG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns
 
 
 let products = [
-  { id: 1, name: "Thiéboudienne Rouge", category: "Plats chauds", price: 1500, available: true, image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Plat_ceebu_jen.jpg/640px-Plat_ceebu_jen.jpg" },
+  { id: 1, name: "Thiéboudienne Rouge", category: "Plats chauds", price: 1500, available: true, image: "images/thieboudienne.jpg" },
   { id: 2, name: "Yassa Poulet", category: "Plats chauds", price: 1500, available: true, image: "https://commons.wikimedia.org/wiki/Special:FilePath/Plat_de_yassa.jpg?width=640" },
   { id: 3, name: "Burger Kiki Special", category: "Snacks", price: 1200, available: true, image: "https://commons.wikimedia.org/wiki/Special:FilePath/NCI_Visuals_Food_Hamburger.jpg?width=640" },
-  { id: 4, name: "Chawarma Poulet", category: "Snacks", price: 1000, available: true, image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/%D0%A8%D0%B0%D1%83%D1%80%D0%BC%D0%B0_6.jpg/640px-%D0%A8%D0%B0%D1%83%D1%80%D0%BC%D0%B0_6.jpg" },
+  { id: 4, name: "Chawarma Poulet", category: "Snacks", price: 1000, available: true, image: "images/chawarma.jpg" },
   { id: 5, name: "Jus de Bissap (50cl)", category: "Boissons", price: 500, available: true, image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Hibiscus_tea.jpg/640px-Hibiscus_tea.jpg" },
-  { id: 6, name: "Jus de Bouye (50cl)", category: "Boissons", price: 500, available: false, image: "https://commons.wikimedia.org/wiki/Special:FilePath/Baobab_fruit,_mature,_split_detail_with_dry_pulp_-_Adansonia_digitata.jpg?width=640" },
-  { id: 7, name: "Tiramisu", category: "Desserts", price: 800, available: true, image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Tiramisu_-_Raffaele_Diomede.jpg/640px-Tiramisu_-_Raffaele_Diomede.jpg" }
+  { id: 6, name: "Jus de Bouye (50cl)", category: "Boissons", price: 500, available: false, image: "images/bouye.jpg" },
+  { id: 7, name: "Tiramisu", category: "Desserts", price: 800, available: true, image: "images/tiramisu.jpg" }
 ];
 
 let cart = [];
